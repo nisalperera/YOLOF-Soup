@@ -1,0 +1,53 @@
+{
+    "name": "YOLOF",
+    "image": "yolof-soup:latest",
+    "build": {
+        "context": "${localWorkspaceFolder}",
+        "dockerfile": "${localWorkspaceFolder}/docker/Dockerfile",
+        "args": {
+            "UID": "${localEnv:USER_ID:1000}",
+            "GID": "${localEnv:GROUP_ID:1000}",
+            "USER": "${localEnv:USER:ubuntu}"
+            //   "WANDB_API_KEY": "${localEnv:WANDB_API_KEY}"
+        },
+        "options": [
+            "--ssh=default=${localEnv:SSH_AUTH_SOCK}"
+        ]
+    },
+    "workspaceFolder": "/home/${localEnv:USER}/YOLOF-Soup",
+    "remoteUser": "${localEnv:USER}",
+    "updateRemoteUserUID": false,
+    "containerEnv": {
+        "SSH_AUTH_SOCK": "/tmp/ssh-agent.socket",
+        "HOME": "/home/${localEnv:USER}",
+        "USER": "${localEnv:USER}"
+    },
+    "runArgs": [
+        "--network=host",
+        "--ipc=host",
+        "--gpus=all",
+        "--env-file=${localWorkspaceFolder}/.env",
+        "--name=YOLOF",
+        "--mount",
+        "type=bind,src=${localEnv:SSH_AUTH_SOCK},dst=/tmp/ssh-agent.socket"
+    ],
+    "mounts": [
+        "source=${localEnv:HOME}/Projects/personal/data/,target=/home/${localEnv:USER:ubuntu}/YOLOF/datasets/,type=bind",
+        "source=${localEnv:HOME}/Projects/personal/models/,target=/home/${localEnv:USER:ubuntu}/YOLOF/models/,type=bind",
+        "source=${localEnv:HOME}/Projects/personal/output/,target=/home/${localEnv:USER:ubuntu}/YOLOF/output/,type=bind",
+        "source=${localEnv:HOME}/Projects/personal/yolof_results/,target=/home/${localEnv:USER:ubuntu}/YOLOF/results/,type=bind"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-toolsai.jupyter",
+                "ms-python.debugpy",
+                "njpwerner.autodocstring"
+            ]
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {}
+    }
+}
