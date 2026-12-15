@@ -80,9 +80,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 USER $USER
 ARG HOME=/home/${USER}
 ENV HOME=${HOME}
+ENV PATH="${HOME}/.local/bin:${PATH}"
 WORKDIR ${HOME}
 
-RUN python3 -m pip install --upgrade pip
+RUN python3 -m pip install --upgrade pip setuptools wheel
 
 RUN mkdir -p -m 0700 ~/.ssh && \
     ssh-keyscan github.com >> ${HOME}/.ssh/known_hosts && \
@@ -106,8 +107,7 @@ RUN --mount=type=ssh,required=true,uid=${UID},gid=${GID} \
     # Only run this if you don't have PyTorch installed in your base image. 
     # This will install PyTorch and torchvision with the specified CUDA version.
     python3 ${HOME}/YOLOF/tools/install_pytorch.py && \
-    python3 -m pip install -e ${HOME}/YOLOF
-
+    python3 -m pip install --no-build-isolation -e ${HOME}/YOLOF
 
 
 # Install YOLOF-Soup package with optional extras (pass WANDB_API_KEY at runtime via -e)
