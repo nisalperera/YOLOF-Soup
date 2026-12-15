@@ -41,7 +41,7 @@ def configure_logging(
 
     formatter = logging.Formatter(fmt=fmt, datefmt=datefmt)
 
-    stream_handler = logging.StreamHandler(sys.stdout)
+    stream_handler = logging.StreamHandler(sys.stderr)
     stream_handler.setLevel(resolved_level)
     stream_handler.setFormatter(formatter)
     logger.addHandler(stream_handler)

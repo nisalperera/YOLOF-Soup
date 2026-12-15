@@ -6,6 +6,7 @@ ARG CUDA_VERSION
 
 LABEL maintainer="Nisal Perera"
 
+ENV PYTHONUNBUFFERED=1
 ENV CUDNN_VERSION=9.3.0.77
 ENV FORCE_CUDA="1"
 ENV CUDA_CACHE_DISABLE="1"
@@ -84,7 +85,7 @@ WORKDIR ${HOME}
 RUN python3 -m pip install --upgrade pip
 
 RUN mkdir -p -m 0700 ~/.ssh && \
-    ssh-keyscan github.com >> ${HOME}/.ssh/known_hosts \
+    ssh-keyscan github.com >> ${HOME}/.ssh/known_hosts && \
     ssh-keyscan gitlab.com >> ${HOME}/.ssh/known_hosts
 
 # Replace pillow with pillow-simd
@@ -109,8 +110,8 @@ RUN --mount=type=ssh,required=true,uid=${UID},gid=${GID} \
 
 
 
-# Install YOLOF-Soup packages
-RUN python3 -m pip install -e ${HOME}/YOLOF-Soup
+# Install YOLOF-Soup package with optional extras (pass WANDB_API_KEY at runtime via -e)
+RUN python3 -m pip install --no-cache-dir -e "${HOME}/YOLOF-Soup[wandb,hessian,stats]"
 
 
 ARG WANDB_API_KEY
@@ -120,5 +121,3 @@ ENV WANDB_API_KEY=${WANDB_API_KEY}
 RUN if [ -n "$WANDB_API_KEY" ]; then \
         python3 -m wandb login --relogin $WANDB_API_KEY; \
     fi
-
-ENV PYTHONUNBUFFERED=1
