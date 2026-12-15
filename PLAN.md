@@ -10,7 +10,7 @@ This plan refactors **YOLOF-Soup** (~14.1k lines of Python) from a research/thes
 3. **CLI Framework**: Standard library `argparse` (zero extra third-party dependencies), exposed via `yolof-soup` console script.
 4. **Execution Cadence**: Phase-by-phase delivery with explicit verification checkpoints between phases.
 5. **Naming Discipline**: **No phase numbers, task numbers, step numbers, hypothesis IDs, or condition IDs** (e.g., `phase3_`, `step4_`, `h1_rq1_`, `m5_`, `c6_`) in **filenames, function names, or class names**. All thesis cross-references (e.g., *"Chapter 3, Section 3.4, Step 7 (Condition C5)"*) belong strictly in docstrings and comments.
-6. **Git Workflow per Iteration**: After each confirmation that tests pass, create a branch in `feature/<branch-name>` format, stage, commit, and push changes. If `.gitignore` was not modified in that iteration, ask the user to confirm whether any new files or directories should be added to `.gitignore` before committing.
+6. **Git Workflow per Iteration**: Create a new branch in `feature/<branch-name>` format as the **first step** of each iteration before making any edits. After the user confirms that tests pass, stage, commit, and push changes to that branch. If `.gitignore` was not modified in that iteration, ask the user to confirm whether any new files or directories should be added to `.gitignore` before committing.
 
 ---
 
