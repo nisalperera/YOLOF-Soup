@@ -81,8 +81,11 @@ ARG HOME=/home/${USER}
 ENV HOME=${HOME}
 WORKDIR ${HOME}
 
+RUN python3 -m pip install --upgrade pip
+
 RUN mkdir -p -m 0700 ~/.ssh && \
-    ssh-keyscan github.com >> ${HOME}/.ssh/known_hosts
+    ssh-keyscan github.com >> ${HOME}/.ssh/known_hosts \
+    ssh-keyscan gitlab.com >> ${HOME}/.ssh/known_hosts
 
 # Replace pillow with pillow-simd
 RUN python3 -m pip uninstall pillow -y && \
@@ -95,17 +98,18 @@ RUN python3 -m pip uninstall pillow -y && \
 # Copy application code (use --chown to avoid extra layer)
 COPY  --chown=${UID}:${GID} . ${HOME}/YOLOF-Soup
 
-RUN echo "Recloning YOLOF-Soup to ${HOME}/YOLOF"
+RUN echo "Cloning YOLOF to ${HOME}/YOLOF and Install"
 # Clone custom YOLOF to $HOME
 RUN --mount=type=ssh,required=true,uid=${UID},gid=${GID} \
-    git clone git@github.com:nisalperera/YOLOF.git "${HOME}/YOLOF"
+    git clone git@github.com:nisalperera/YOLOF.git "${HOME}/YOLOF" && \
+    # Only run this if you don't have PyTorch installed in your base image. 
+    # This will install PyTorch and torchvision with the specified CUDA version.
+    python3 ${HOME}/YOLOF/tools/install_pytorch.py && \
+    python3 -m pip install -e ${HOME}/YOLOF
 
-# Only run this if you don't have PyTorch installed in your base image. 
-# This will install PyTorch and torchvision with the specified CUDA version.
-RUN python3 ${HOME}/YOLOF/tools/install_pytorch.py
 
-# Install YOLOF and YOLOF-Soup packages
-RUN python3 -m pip install -e ${HOME}/YOLOF
+
+# Install YOLOF-Soup packages
 RUN python3 -m pip install -e ${HOME}/YOLOF-Soup
 
 
