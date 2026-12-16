@@ -184,6 +184,97 @@ yolof-soup stats \
 
 ---
 
+## PR/MR Workflow (GitHub & GitLab)
+
+### GitHub (Single Remote)
+
+Configure the repo-local `git pr-gh` alias:
+
+```bash
+git config alias.pr-gh '!f() { \
+    BRANCH=$(git rev-parse --abbrev-ref HEAD); \
+    if [ "$BRANCH" = "main" ]; then \
+      echo "Error: You are on main. Switch to a feature branch first."; \
+      return 1; \
+    fi; \
+    git push -u origin "$BRANCH" || return 1; \
+    if [ -n "$1" ] && [ -n "$2" ]; then \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "$2" --draft; \
+    elif [ -n "$1" ]; then \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "" --draft; \
+    else \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --fill --draft; \
+    fi; \
+  }; f'
+```
+
+Usage from any feature branch:
+
+```bash
+git pr-gh "<title>" "<description>"
+```
+
+### GitLab (Single Remote)
+
+Configure the repo-local `git mr-gl` alias:
+
+```bash
+git config alias.mr-gl '!f() { \
+    BRANCH=$(git rev-parse --abbrev-ref HEAD); \
+    if [ "$BRANCH" = "main" ]; then \
+      echo "Error: You are on main. Switch to a feature branch first."; \
+      return 1; \
+    fi; \
+    git push -u origin "$BRANCH" || return 1; \
+    if [ -n "$1" ] && [ -n "$2" ]; then \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "$2" ; \
+    elif [ -n "$1" ]; then \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "" ; \
+    else \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --fill ; \
+    fi; \
+  }; f'
+```
+
+Usage from any feature branch:
+
+```bash
+git mr-gl "<title>" "<description>"
+```
+
+### Dual-Remote (GitHub & GitLab)
+
+To push a feature branch and open matching draft PR/MRs on both GitHub (`gh`) and GitLab (`glab`) in one command, configure the repo-local `git pr-both` alias:
+
+```bash
+git config alias.pr-both '!f() { \
+    BRANCH=$(git rev-parse --abbrev-ref HEAD); \
+    if [ "$BRANCH" = "main" ]; then \
+      echo "Error: You are on main. Switch to a feature branch first."; \
+      return 1; \
+    fi; \
+    git push -u origin "$BRANCH" || return 1; \
+    if [ -n "$1" ] && [ -n "$2" ]; then \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "$2" --draft && \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "$2" ; \
+    elif [ -n "$1" ]; then \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "" --draft && \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "" ; \
+    else \
+      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --fill --draft && \
+      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --fill ; \
+    fi; \
+  }; f'
+```
+
+Usage from any feature branch:
+
+```bash
+git pr-both "<title>" "<description>"
+```
+
+---
+
 ## Reproducibility & Verification
 
 ```bash
