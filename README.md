@@ -248,23 +248,23 @@ To push a feature branch and open matching draft PR/MRs on both GitHub (`gh`) an
 
 ```bash
 git config alias.pr-both '!f() { \
-    BRANCH=$(git rev-parse --abbrev-ref HEAD); \
-    if [ "$BRANCH" = "main" ]; then \
-      echo "Error: You are on main. Switch to a feature branch first."; \
-      return 1; \
-    fi; \
-    git push -u origin "$BRANCH" || return 1; \
-    if [ -n "$1" ] && [ -n "$2" ]; then \
-      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "$2" --draft && \
-      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "$2" ; \
-    elif [ -n "$1" ]; then \
-      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "" --draft && \
-      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "" ; \
-    else \
-      gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --fill --draft && \
-      glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --fill ; \
-    fi; \
-  }; f'
+  BRANCH=$(git rev-parse --abbrev-ref HEAD); \
+  if [ "$BRANCH" = "main" ]; then \
+    echo "Error: You are on main. Switch to a feature branch first."; \
+    return 1; \
+  fi; \
+  git push -u origin "$BRANCH" || return 1; \
+  if [ -n "$1" ] && [ -n "$2" ]; then \
+    gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "$2" && \
+    GITLAB_HOST=gitlab.com glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "$2" --yes; \
+  elif [ -n "$1" ]; then \
+    gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --title "$1" --body "" && \
+    GITLAB_HOST=gitlab.com glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --title "$1" --description "" --yes; \
+  else \
+    gh pr create -R nisalperera/YOLOF-Soup --base main --head "$BRANCH" --fill && \
+    GITLAB_HOST=gitlab.com glab mr create -R ganisalchperera/YOLOF-Soup --target-branch main --source-branch "$BRANCH" --fill --yes; \
+  fi; \
+}; f'
 ```
 
 Usage from any feature branch:
