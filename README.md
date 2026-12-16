@@ -170,6 +170,98 @@ yolof-soup stats \
 
 ---
 
+## Running Experiments & Tests
+
+### 1. Environment Configuration
+
+Configure paths via environment variables (or pass `--config config.json` to any `yolof-soup` CLI command):
+
+```bash
+export YOLOF_SOUP_ROOT=/path/to/YOLOF-Soup
+export COCO_ROOT=/path/to/coco2017
+export YOLOF_SOUP_PRETRAINED_WEIGHTS=/path/to/YOLOF_R50_DC5_1x.pth
+export YOLOF_CONFIG_DIR=/path/to/YOLOF/configs
+export YOLOF_SOUP_NUM_GPUS=1
+
+# Verify resolved paths and hyperparameters
+yolof-soup config
+```
+
+### 2. End-to-End Experimental Workflow
+
+1. **Ingredient Pool Quality Audit** (screen the 6 fine-tuned ingredients `L1`–`L4`, `R1`–`R2`):
+   ```bash
+   # Audit from recorded mAP scores
+   yolof-soup audit --scores-json results/ingredient_scores.json --outlier-threshold 3.0 --output results/audit_report.json
+
+   # Or run full Detectron2 checkpoint audit (GPU)
+   python -m yolof_soup.experiments.quality_audit
+   ```
+2. **Loss-Landscape Geometry** (rotating-baseline LMC across 15 pairs & Hutchinson Hessian trace):
+   ```bash
+   python -m yolof_soup.experiments.loss_landscape
+   ```
+3. **Model Soup Construction** (global uniform, selected-backbone uniform-decoder, Dirichlet, Fisher, joint & tri-component learned):
+   ```bash
+   # CLI static global uniform merge
+   yolof-soup merge --strategy global_uniform \
+     --checkpoints L1.pth L2.pth L3.pth L4.pth R1.pth R2.pth \
+     --output output/global_uniform_soup.pth
+
+   # Full GPU soup construction & learned optimization suite
+   python -m yolof_soup.experiments.soup_construction
+   ```
+4. **Post-Merge Frozen-Backbone Decoder Fine-Tuning** (2-epoch budget on `D1`, `D2`, `D3`):
+   ```bash
+   python -m yolof_soup.experiments.head_finetuning
+   ```
+5. **Single-Pass COCO Evaluation** (on stored COCO detection JSON outputs):
+   ```bash
+   yolof-soup evaluate \
+     --gt-json "$COCO_ROOT/annotations/instances_val2017_stat_test.json" \
+     --detections-json results/dets_tri_learned.json \
+     --output results/eval_tri_learned.json
+   ```
+6. **Formal Statistical Verification** (paired image-level COCO bootstrap, $B=5{,}000$, seed `42`, Holm-Bonferroni FWER):
+   ```bash
+   yolof-soup stats \
+     --gt-json "$COCO_ROOT/annotations/instances_val2017_stat_test.json" \
+     --detections-a results/dets_best_ingredient.json \
+     --detections-b results/dets_tri_learned.json \
+     --model-a L4 \
+     --model-b tri_component_learned \
+     --replicates 5000 \
+     --seed 42 \
+     --output results/bootstrap_tri_vs_L4.json
+   ```
+
+### 3. Running Unit Tests & Static Checks
+
+All unit tests run on **CPU** without requiring CUDA, Detectron2, or COCO images:
+
+```bash
+# Run the full unit test suite
+pytest -v
+
+# Run tests with coverage report
+pytest --cov=yolof_soup --cov-report=term-missing
+
+# Run targeted test modules
+pytest tests/test_config.py -v      # Configuration, registry & logging hygiene
+pytest tests/test_subspaces.py -v   # Checkpoint I/O, shape validation & 4-subspace partition
+pytest tests/test_merging.py -v     # All merging strategies & temperature baking
+pytest tests/test_landscape.py -v   # Rotating-baseline LMC, Hutchinson Hessian, audit & freeze
+pytest tests/test_bootstrap.py -v   # Paired image-level bootstrap & Holm-Bonferroni FWER
+pytest tests/test_cli.py -v         # argparse CLI subcommands
+
+# Lint, format check, and type check
+ruff check src tests
+ruff format --check src tests
+mypy src/yolof_soup
+```
+
+---
+
 ## Package Architecture
 
 | Module | Responsibility |
