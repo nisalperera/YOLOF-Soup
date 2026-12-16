@@ -11,7 +11,8 @@
             //   "WANDB_API_KEY": "${localEnv:WANDB_API_KEY}"
         },
         "options": [
-            "--ssh=default=${localEnv:SSH_AUTH_SOCK}"
+            "--ssh=default=${localEnv:SSH_AUTH_SOCK}",
+            "--secret=id=dotenv,src=${localWorkspaceFolder}/.env"
         ]
     },
     "workspaceFolder": "/home/${localEnv:USER}/YOLOF-Soup",
