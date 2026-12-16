@@ -8,7 +8,6 @@
             "UID": "${localEnv:USER_ID:1000}",
             "GID": "${localEnv:GROUP_ID:1000}",
             "USER": "${localEnv:USER:ubuntu}"
-            //   "WANDB_API_KEY": "${localEnv:WANDB_API_KEY}"
         },
         "options": [
             "--ssh=default=${localEnv:SSH_AUTH_SOCK}",
